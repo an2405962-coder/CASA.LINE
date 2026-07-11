@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CASA LINE</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- شاشة الترحيب -->
+    <div id="preloader">
+        <h1 id="intro-typewriter"></h1>
+    </div>
+
+    <!-- شاشة عرض الصور الكبيرة -->
+    <div id="imageModal" class="modal" onclick="closeModal()">
+        <span class="close-modal">&times;</span>
+        <img class="modal-content" id="expandedImg">
+    </div>
+
+    <!-- الهيدر -->
+    <header>
+        <div class="logo">CASA LINE</div>
+        <div class="nav-actions">
+            <button id="langBtn" onclick="toggleLang()">English</button>
+            <button class="book-btn" onclick="scrollToForm()" data-i18n="book">الحجز</button>
+        </div>
+    </header>
+
+    <!-- القسم الرئيسي -->
+    <section class="hero">
+        <img src="photo.png" alt="CASA LINE Background" class="full-hero-img">
+    </section>
+
+    <!-- قسم الخدمات -->
+    <section class="grid-section" id="serviceGrid"></section>
+
+    <!-- قسم نموذج الحجز -->
+    <section class="contact-section" id="contactFormSection">
+        <div class="form-container">
+            <h2 data-i18n="form_title">احجز مقايستك الآن</h2>
+            <p data-i18n="form_desc">أدخل بياناتك وسنتواصل معك في أسرع وقت</p>
+            <form id="waForm" onsubmit="sendFormWA(event)">
+                <div class="input-group">
+                    <input type="text" id="custName" required placeholder="الاسم" data-i18n-ph="ph_name">
+                </div>
+                <div class="input-group">
+                    <input type="tel" id="custPhone" required placeholder="رقم الهاتف" data-i18n-ph="ph_phone">
+                </div>
+                <div class="input-group">
+                    <textarea id="custDetails" rows="4" required placeholder="الخدمة المطلوبة أو الاستفسار" data-i18n-ph="ph_details"></textarea>
+                </div>
+                <button type="submit" class="submit-btn" data-i18n="form_btn">إرسال عبر الواتساب</button>
+            </form>
+        </div>
+    </section>
+
+    <script>
+        const WA_NUMBER = "201120979409"; 
+        
+        // بيانات الخدمات والصور
+        const services = [
+            {ar: "مطابخ خشب", en: "Wooden Kitchens", img: "wood-kitchen.jpg"},
+            {ar: "مطابخ ألوميتال", en: "Alumital Kitchens", img: "wood-kitchen.jpg2"},
+            {ar: "أبواب ألوميتال", en: "Alumital Doors", img: "https://images.unsplash.com/photo-1513694203232-719a280e022f?w=600"},
+            {ar: "شبابيك UPVC", en: "UPVC Windows", img: "https://images.unsplash.com/photo-1600566752355-35792bedcfea?w=600"},
+            {ar: "كوفي كورنر", en: "Coffee Corners", img: "https://images.unsplash.com/photo-1525648199074-cee30ba79a4a?w=600"},
+            {ar: "غرف نوم", en: "Bedrooms", img: "https://images.unsplash.com/photo-1505693314120-0d443867891c?w=600"},
+            {ar: "ركن عصرية", en: "Modern Corners", img: "https://images.unsplash.com/photo-1540574163026-643ea20d25b5?w=600"},
+            {ar: "أنتريهات", en: "Living Rooms", img: "https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=600"},
+            {ar: "غرف سفرة", en: "Dining Rooms", img: "https://images.unsplash.com/photo-1617806118233-18e1c0945594?w=600"},
+            {ar: "وحدات تلفزيون", en: "TV Units", img: "https://images.unsplash.com/photo-1593696140826-c58b021acf8b?w=600"},
+            {ar: "بديل خشب", en: "Wood Alt", img: "https://images.unsplash.com/photo-1517635676447-3a480fbfd8f2?w=600"},
+            {ar: "بديل رخام", en: "Marble Alt", img: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600"},
+            {ar: "وحدات حمام", en: "Bathroom Units", img: "https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?w=600"},
+            {ar: "جزامات", en: "Shoe Cabinets", img: "https://images.unsplash.com/photo-1595341596012-0f52d08a5c37?w=600"},
+            {ar: "روقنة", en: "Relaxation", img: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600"}
+        ];
+
+        // برمجة شاشة الترحيب
+        const text = "CASA LINE";
+        const introEl = document.getElementById('intro-typewriter');
+        const preloader = document.getElementById('preloader');
+        let i = 0;
+        function runIntro() {
+            if (i < text.length) {
+                introEl.innerHTML += text.charAt(i);
+                i++;
+                setTimeout(runIntro, 150);
+            } else {
+                setTimeout(() => {
+                    preloader.style.opacity = '0';
+                    setTimeout(() => { preloader.style.display = 'none'; }, 800);
+                }, 800);
+            }
+        }
+        window.onload = runIntro;
+
+        // دوال فتح وقفل الصورة الكبيرة (Lightbox)
+        function openImage(imgSrc) {
+            const modal = document.getElementById('imageModal');
+            const modalImg = document.getElementById('expandedImg');
+            modal.style.display = "flex";
+            modalImg.src = imgSrc;
+        }
+
+        function closeModal() {
+            document.getElementById('imageModal').style.display = "none";
+        }
+
+        // عرض الكروت
+        const grid = document.getElementById('serviceGrid');
+        function renderServices(lang) {
+            grid.innerHTML = "";
+            services.forEach(s => {
+                const bookText = lang === 'ar' ? "احجز هذا التصميم" : "Book this design";
+                grid.innerHTML += `
+                    <div class="card">
+                        <img src="${s.img}" alt="${s[lang]}" onclick="openImage('${s.img}')" title="اضغط لتكبير الصورة">
+                        <div class="label" onclick="openWA('${s.ar}')">
+                            ${s[lang]}
+                            <div class="small-book-btn">${bookText}</div>
+                        </div>
+                    </div>`;
+            });
+        }
+        renderServices('ar');
+
+        // النزول لنموذج الحجز
+        function scrollToForm() {
+            document.getElementById('contactFormSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // إرسال البيانات للواتساب
+        function sendFormWA(event) {
+            event.preventDefault(); 
+            const name = document.getElementById('custName').value;
+            const phone = document.getElementById('custPhone').value;
+            const details = document.getElementById('custDetails').value;
+            
+            const message = `مرحباً CASA LINE،\n\n*الاسم:* ${name}\n*رقم الهاتف:* ${phone}\n*الاستفسار/الخدمة:* ${details}`;
+            window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`);
+        }
+
+        // وضع اسم الخدمة في النموذج عند الضغط عليها
+        function openWA(itemName) {
+            document.getElementById('custDetails').value = `أريد الاستفسار بخصوص: ${itemName}`;
+            scrollToForm();
+        }
+
+        // برمجة اللغات
+        const translations = {
+            ar: {
+                book: "الحجز", form_title: "احجز مقايستك الآن",
+                form_desc: "أدخل بياناتك وسنتواصل معك في أسرع وقت", form_btn: "إرسال عبر الواتساب",
+                ph_name: "الاسم", ph_phone: "رقم الهاتف", ph_details: "الخدمة المطلوبة أو الاستفسار"
+            },
+            en: {
+                book: "Booking", form_title: "Book Your Quote",
+                form_desc: "Enter your details and we will contact you shortly", form_btn: "Send via WhatsApp",
+                ph_name: "Name", ph_phone: "Phone Number", ph_details: "Required Service or Inquiry"
+            }
+        };
+
+        function toggleLang() {
+            const isAr = document.documentElement.lang === 'ar';
+            const targetLang = isAr ? 'en' : 'ar';
+            document.documentElement.lang = targetLang;
+            document.documentElement.dir = targetLang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('langBtn').innerText = isAr ? "العربية" : "English";
+            
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if(translations[targetLang][key]) el.innerText = translations[targetLang][key];
+            });
+            document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+                const key = el.getAttribute('data-i18n-ph');
+                if(translations[targetLang][key]) el.placeholder = translations[targetLang][key];
+            });
+            
+            renderServices(targetLang);
+        }
+    </script>
+</body>
+</html>
